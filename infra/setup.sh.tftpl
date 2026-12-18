@@ -1,0 +1,61 @@
+#!/bin/bash
+# setup.sh.tftpl: the server's first-start script (EC2 "user data").
+# AWS runs it once, as root, the first time the server starts.
+# Terraform fills in ${ecr_repo_url} and ${ecr_registry} before the server starts.
+# $${...} is written that way so that Terraform leaves it alone for bash and Compose.
+
+set -euxo pipefail   # -e stop at the first error, -u no unset variables, -x print each command
+exec > /var/log/nvit-setup.log 2>&1   # send everything below into this log file
+
+# 1. Docker, and the helper that logs Docker in to ECR with the server's role
+dnf install -y docker amazon-ecr-credential-helper   # dnf: Amazon Linux's package installer
+systemctl enable --now docker                        # start Docker now, and at every boot
+
+# 2. The Compose plugin (Amazon Linux has no package for it)
+mkdir -p /usr/local/lib/docker/cli-plugins          # where Docker looks for plugins
+curl -fsSL -o /usr/local/lib/docker/cli-plugins/docker-compose \
+  https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64
+chmod 755 /usr/local/lib/docker/cli-plugins/docker-compose   # make it runnable
+
+# 3. "For our registry, ask the ECR helper for a login" (Docker reads this file)
+mkdir -p /root/.docker
+echo '{"credHelpers": {"${ecr_registry}": "ecr-login"}}' > /root/.docker/config.json
+
+# 4. The site's folder, with its compose.yaml ...
+#    (cat > file <<'EOF' ... EOF writes the lines in between into the file, as they are)
+mkdir -p /opt/nvit-site
+cat > /opt/nvit-site/compose.yaml <<'EOF'
+# Written at first start. The pipeline chooses the version: TAG=... in .env
+services:
+  site:
+    image: ${ecr_repo_url}:$${TAG:?TAG is not set}   # stop if TAG is missing
+    ports:
+      - "80:8080"                    # the world's port 80 -> the site's port 8080
+    restart: unless-stopped          # come back after a crash or a reboot
+    mem_limit: 128m                  # at most 128 MB of memory
+    read_only: true                  # nobody can change the files inside
+    tmpfs:
+      - /tmp                         # ...except nginx's scratch folder
+    cap_drop: [ALL]                  # no special Linux powers
+EOF
+
+# 5. ... and deploy.sh, which the pipeline runs to deploy one version
+cat > /opt/nvit-site/deploy.sh <<'EOF'
+#!/usr/bin/env bash
+# Usage: deploy.sh <image-tag>     (the pipeline runs it through Systems Manager)
+set -euo pipefail                    # stop at the first command that fails
+TAG="$1"                             # the first word after deploy.sh, e.g. 3f9c2ab
+export HOME=/root                    # Systems Manager starts us without a HOME
+cd /opt/nvit-site
+
+echo "TAG=$TAG" > .env               # compose.yaml reads the tag from .env
+docker compose pull                  # download this version from ECR
+docker compose up -d --wait --wait-timeout 120   # replace the container, wait until healthy
+docker image prune -af               # delete old versions from the disk (ECR keeps them)
+
+echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $TAG" >> releases.log   # when, and which version
+docker compose ps                    # print what is running now
+EOF
+chmod 755 /opt/nvit-site/deploy.sh   # make it runnable
+
+echo "NVIT setup finished"           # the last line of the log when all went well
