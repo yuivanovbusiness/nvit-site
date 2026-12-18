@@ -33,7 +33,6 @@ resource "aws_subnet" "public" {
 
   tags = { Name = "${var.project}-public" }
 }
-}
 
 # The route table: "anything not inside the VPC goes out through the gateway"
 resource "aws_route_table" "public" {
