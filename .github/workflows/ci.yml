@@ -1,0 +1,44 @@
+# ci.yml: CI. Check every pull request before it can be merged.
+# Each job checks one layer of the project, and the jobs run at the same time.
+name: ci
+
+# WHEN this workflow runs
+on:
+  pull_request:
+    branches: [main]                     # pull requests into main
+
+# WHAT the jobs may do with the repository: read it, nothing else
+permissions:
+  contents: read
+
+jobs:
+  # Job 1: the pages themselves
+  site:
+    name: site (page checks)             # the name shown on the pull request
+    runs-on: ubuntu-latest               # a fresh Linux machine from GitHub
+    steps:
+      - uses: actions/checkout@v6        # copy the repository onto the machine
+      - uses: actions/setup-python@v6    # install Python, for pytest
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q                   # titles, versions, no broken links
+
+  # Job 2: the image. Build it, run it, and open it like a visitor would.
+  image:
+    name: image (build and try it)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build --build-arg VERSION=ci -t nvit-site:ci .   # version "ci"
+      - run: docker run -d --name site -p 8080:8080 nvit-site:ci    # start it in the background
+      - name: Try the running container
+        run: |
+          # wait up to 10 s for nginx, then ask the health check
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://localhost:8080/health
+          PAGE=$(curl -fsS http://localhost:8080/)                         # the home page...
+          grep -q "Version: <b>ci</b>" <<< "$PAGE"                         # ...shows the version
+          curl -fsS http://localhost:8080/modules > /dev/null              # works without .html
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/nope)" = 404
+
+  # Job 3, "infra", is added in Part 4.
