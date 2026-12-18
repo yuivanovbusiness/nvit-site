@@ -1,0 +1,41 @@
+# rollback.yml: put an older version back on the server, by hand.
+# Run it with: gh workflow run rollback.yml -f tag=<7-letter tag>
+name: rollback
+
+# WHEN: only when a person starts it (from the Actions tab or with gh)
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version to put back (a 7-letter tag from ECR or releases.log)"
+        required: true
+
+permissions:
+  contents: read
+  id-token: write          # for the OIDC login to AWS
+
+# Shares the queue with deploy.yml, so a rollback and a deploy never run at once
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: prod              # same variables and same role as deploy.yml
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      INSTANCE_ID: ${{ vars.INSTANCE_ID }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Log in to AWS (OIDC, no stored keys)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      # No build: the old image is still in ECR, unchanged
+      - name: Deploy the older version and check the site
+        run: bash .github/scripts/remote-deploy.sh "${{ inputs.tag }}"
