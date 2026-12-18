@@ -1,0 +1,68 @@
+# deploy.yml: CD. Every merge to main is checked, built, pushed to ECR and deployed.
+name: deploy
+
+# WHEN: something lands on main (that is, a pull request was merged)
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write          # lets a job ask GitHub for an OIDC card (the login to AWS)
+
+# Only one deploy at a time; if two merges come close together, the second waits
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  # Job 1: the page checks again, on the merged code
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+
+  # Job 2: build, push and deploy
+  ship:
+    needs: test                    # only if the checks passed
+    runs-on: ubuntu-latest
+    environment: prod              # uses prod's variables, and "prod" goes on the OIDC card
+    env:                           # values every step can read, from prod's variables
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      INSTANCE_ID: ${{ vars.INSTANCE_ID }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Name this version after the commit
+        run: echo "TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"   # e.g. TAG=3f9c2ab, for later steps
+
+      - name: Log in to AWS (OIDC, no stored keys)
+        uses: aws-actions/configure-aws-credentials@v6       # swaps the card for 1-hour keys
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Log in to ECR
+        uses: aws-actions/amazon-ecr-login@v2                # lets docker push to our registry
+
+      - name: Build and push the image (unless this version is already in ECR)
+        env:
+          IMAGE: ${{ vars.ECR_REPOSITORY_URL }}              # .../nvit-site
+        run: |
+          # Already in ECR? Then this is a re-run: tags cannot be overwritten, so skip the build
+          if aws ecr describe-images --repository-name "${IMAGE##*/}" \
+               --image-ids imageTag="$TAG" > /dev/null 2>&1; then
+            echo "$TAG is already in ECR (a re-run): nothing to build"
+          else
+            docker build --build-arg VERSION="$TAG" -t "$IMAGE:$TAG" .   # tag in the footer
+            docker push "$IMAGE:$TAG"
+          fi
+
+      - name: Deploy to the server and check the site
+        run: bash .github/scripts/remote-deploy.sh "$TAG"
