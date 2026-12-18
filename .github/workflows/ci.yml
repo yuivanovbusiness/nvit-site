@@ -41,4 +41,16 @@ jobs:
           curl -fsS http://localhost:8080/modules > /dev/null              # works without .html
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/nope)" = 404
 
-  # Job 3, "infra", is added in Part 4.
+  # Job 3: the Terraform code (added in Part 4)
+  infra:
+    name: infra (terraform fmt and validate)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra         # every run: step works inside infra/
+    steps:
+      - uses: actions/checkout@v6
+      - uses: hashicorp/setup-terraform@v3       # install Terraform
+      - run: terraform fmt -check -recursive     # formatted like terraform fmt
+      - run: terraform init -backend=false       # download the provider, no state
+      - run: terraform validate                  # the code makes sense
