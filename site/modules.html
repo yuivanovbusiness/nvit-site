@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- head: information about the page, not shown on it -->
+<head>
+  <meta charset="utf-8">                          <!-- letters like é and – show correctly -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">  <!-- fit phones -->
+  <title>CDOPS modules, week by week</title>
+  <link rel="stylesheet" href="css/style.css">   <!-- how every page looks -->
+</head>
+<body>
+  <!-- The dark bar at the top: menu on the right, site name on the left -->
+  <header>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="modules.html">Modules</a>
+    </nav>
+    <a class="brand" href="index.html">NVIT · CDOPS</a>
+  </header>
+  <!-- The page's own content -->
+  <main>
+    <h1>Ten modules, week by week</h1>
+    <p>Each module has lectures and hands-on labs. Modules 101 to 109 take two or three weeks;
+      the program ends with a seven-week capstone and on-the-job training.</p>
+    <!-- One row per module: number, what you learn, when -->
+    <table>
+      <thead>
+        <tr><th>Module</th><th>What you learn</th><th>When</th></tr>
+      </thead>
+      <tbody>
+        <tr id="cdops-101">
+          <td><b>CDOPS 101</b></td>
+          <td><b>Introduction to Cloud Platforms</b><br>Compute, storage and networks on AWS, Azure and GCP; IAM roles, policies and security groups.<div class="tools">Tools: AWS, Azure Portal, GCP Console</div></td>
+          <td class="weeks">Weeks 1–2</td>
+        </tr>
+        <tr id="cdops-102">
+          <td><b>CDOPS 102</b></td>
+          <td><b>Infrastructure as Code Foundations</b><br>Write infrastructure with Terraform and Ansible, automate deployments, GitOps for infrastructure.<div class="tools">Tools: Terraform, Terraform Cloud, Git, Ansible</div></td>
+          <td class="weeks">Weeks 3–4</td>
+        </tr>
+        <tr id="cdops-103">
+          <td><b>CDOPS 103</b></td>
+          <td><b>CI/CD and DevOps Automation</b><br>AI-assisted CI pipelines, continuous delivery, GitHub Actions, Jenkins and GitLab CI/CD.<div class="tools">Tools: GitHub Actions, GitLab CI/CD, GitHub Copilot</div></td>
+          <td class="weeks">Weeks 5–6</td>
+        </tr>
+        <tr id="cdops-104">
+          <td><b>CDOPS 104</b></td>
+          <td><b>Containers, Kubernetes and Orchestration</b><br>Containerize apps with Docker, run Kubernetes clusters, service discovery, ingress and scaling.<div class="tools">Tools: Docker, Kubernetes, Minikube, Helm</div></td>
+          <td class="weeks">Weeks 7–8</td>
+        </tr>
+        <tr id="cdops-105">
+          <td><b>CDOPS 105</b></td>
+          <td><b>DevSecOps and Observability</b><br>Secure pipelines, vulnerability scanning, secrets management, monitoring and alerting.<div class="tools">Tools: Prometheus, Grafana, Datadog</div></td>
+          <td class="weeks">Weeks 9–10</td>
+        </tr>
+        <tr id="cdops-106">
+          <td><b>CDOPS 106</b></td>
+          <td><b>Multi-Cloud and Hybrid Deployments</b><br>Workloads across several clouds, hybrid models, cross-cloud networking and VPNs.<div class="tools">Tools: AWS VPC, Azure Virtual Network, GCP VPC</div></td>
+          <td class="weeks">Weeks 11–12</td>
+        </tr>
+        <tr id="cdops-107">
+          <td><b>CDOPS 107</b></td>
+          <td><b>GitOps and Advanced Kubernetes Workflows</b><br>GitOps deployments, microservices across clusters, Helm charts and Kustomize.<div class="tools">Tools: Argo CD, Flux CD, Helm, Kustomize</div></td>
+          <td class="weeks">Weeks 13–15</td>
+        </tr>
+        <tr id="cdops-108">
+          <td><b>CDOPS 108</b></td>
+          <td><b>Monitoring, Logging and SRE Operations</b><br>Monitoring and alerting, central logging, distributed tracing, SRE principles.<div class="tools">Tools: Prometheus, Grafana, Loki, Elastic Stack, Jaeger</div></td>
+          <td class="weeks">Weeks 16–18</td>
+        </tr>
+        <tr id="cdops-109">
+          <td><b>CDOPS 109</b></td>
+          <td><b>Cloud Cost Optimization and FinOps</b><br>Billing and usage reports, right-sizing, budgets, forecasting and chargeback.<div class="tools">Tools: AWS Cost Explorer, Azure Cost Management, GCP Billing</div></td>
+          <td class="weeks">Weeks 19–21</td>
+        </tr>
+        <tr id="cdops-110">
+          <td><b>CDOPS 110</b></td>
+          <td><b>Capstone Project and On-the-Job Training</b><br>A real-world cloud and DevOps project: design, deploy, monitor and optimize.<div class="tools">Tools: Everything above</div></td>
+          <td class="weeks">Weeks 22–28</td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+<!-- The footer: the image build replaces the placeholder below with the version -->
+<footer>
+  CDOPS lab project, built by a student pipeline. Official information: nvit.tech
+  <p>Version: <b>__VERSION__</b></p>
+</footer>
+</body>
+</html>

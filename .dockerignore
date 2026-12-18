@@ -1,0 +1,9 @@
+# .dockerignore: files Docker never sends to the build.
+# Only site/ and nginx/ are needed in the image.
+.git
+.github
+.venv
+tests
+infra
+**/__pycache__
+.pytest_cache

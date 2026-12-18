@@ -1,0 +1,39 @@
+/* style.css: how every page of the course site looks.
+   Each rule: which elements (the selector), then { property: value; ... } */
+
+* { box-sizing: border-box; }                       /* widths include padding and border */
+
+/* The whole page: font, colours, line spacing */
+body   { margin: 0; font-family: system-ui, sans-serif; color: #1f2933; background: #f7f8fa; line-height: 1.5; }
+
+/* The dark bar at the top, with the site name and the menu */
+header { background: #17324d; color: white; padding: 18px 24px; }
+header a { color: white; text-decoration: none; }
+.brand { font-weight: bold; font-size: 20px; }
+nav    { float: right; margin-top: 4px; }           /* the menu sits on the right */
+nav a  { margin-left: 18px; color: #cfe0f2; }
+
+/* The content area, centred, at most 920 pixels wide */
+main   { max-width: 920px; margin: 0 auto; padding: 24px; }
+h1     { color: #17324d; margin-top: 8px; }
+h2     { color: #17324d; margin-top: 32px; }
+
+/* Home page: the intro box, the four facts, the topic cards */
+.hero  { background: white; border-left: 5px solid #e8604c; padding: 16px 20px; }
+.facts { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }   /* side by side */
+.fact  { background: white; border: 1px solid #dde3ea; border-radius: 8px; padding: 10px 16px; }
+.fact b { display: block; font-size: 22px; color: #17324d; }
+.grid  { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.card  { background: white; border: 1px solid #dde3ea; border-radius: 8px; padding: 14px 16px; }
+.card h3 { margin: 0 0 4px 0; font-size: 16px; color: #17324d; }
+
+/* Modules page: the table */
+.weeks { color: #e8604c; font-size: 13px; font-weight: bold; }
+.tools { color: #52606d; font-size: 13px; }
+table  { width: 100%; border-collapse: collapse; background: white; }
+th     { background: #17324d; color: white; text-align: left; padding: 8px; }
+td     { border-bottom: 1px solid #dde3ea; padding: 8px; vertical-align: top; }
+td:first-child, td.weeks { white-space: nowrap; }   /* keep "CDOPS 101" on one line */
+
+/* The footer with the version */
+footer { max-width: 920px; margin: 0 auto; padding: 24px; color: #7b8794; font-size: 13px; }

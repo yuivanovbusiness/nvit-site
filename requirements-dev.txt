@@ -1,0 +1,2 @@
+# Tools for developers and CI only (not in the image)
+pytest==9.2.0    # runs the checks in tests/

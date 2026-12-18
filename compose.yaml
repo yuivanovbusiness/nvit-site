@@ -1,0 +1,11 @@
+# compose.yaml: runs the course site on your laptop (Part 1)
+# Start: docker compose up -d --build     Stop: docker compose down
+
+services:
+  site:                           # the one container, called "site"
+    build:
+      context: .                  # build the image from the Dockerfile in this folder
+      args:
+        VERSION: local            # written into the footer of every page
+    ports:
+      - "8000:8080"               # laptop port 8000 -> container port 8080
