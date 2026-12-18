@@ -35,7 +35,7 @@ jobs:
       - name: Try the running container
         run: |
           # wait up to 10 s for nginx, then ask the health check
-          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://localhost:8080/health
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://localhost:8080/health
           PAGE=$(curl -fsS http://localhost:8080/)                         # the home page...
           grep -q "Version: <b>ci</b>" <<< "$PAGE"                         # ...shows the version
           curl -fsS http://localhost:8080/modules > /dev/null              # works without .html
