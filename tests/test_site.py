@@ -72,3 +72,7 @@ def test_all_ten_modules_are_listed():
     modules = (SITE / "modules.html").read_text()
     for number in range(101, 111):                         # 101, 102, ... 110
         assert f"CDOPS {number}" in modules
+
+def test_home_links_to_faq():
+    """Visitors can reach the questions and answers page from the home page."""
+    assert "faq.html" in read(SITE / "index.html").links
